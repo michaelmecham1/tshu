@@ -1,0 +1,44 @@
+version: "3.8"
+
+services:
+  tshu:
+    build:
+      context: .
+      dockerfile: Dockerfile.full
+    container_name: tshu
+    ports:
+      - "8080:8080"
+    volumes:
+      - tshu_data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - TSHU_DATA_DIR=/data
+      - TSHU_SECRET_KEY=${TSHU_SECRET_KEY:-change-me-in-production}
+      - TSHU_VANILLA_IMAGE=tshu-terraria-vanilla
+      - TSHU_CALAMITY_IMAGE=tshu-terraria-calamity
+      - TSHU_NETWORK=tshu-network
+    restart: unless-stopped
+    depends_on:
+      - vanilla-build
+      - calamity-build
+    networks:
+      - tshu
+
+  vanilla-build:
+    build:
+      context: .
+      dockerfile: terraria-images/vanilla/Dockerfile
+    image: tshu-terraria-vanilla
+
+  calamity-build:
+    build:
+      context: .
+      dockerfile: terraria-images/calamity/Dockerfile
+    image: tshu-terraria-calamity
+
+volumes:
+  tshu_data:
+
+networks:
+  tshu:
+    name: tshu-network
